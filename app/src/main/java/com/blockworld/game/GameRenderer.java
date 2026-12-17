@@ -80,7 +80,7 @@ public class GameRenderer implements GLSurfaceView.Renderer {
     }
     void updatePlayer(){
       float speed=sneaking?1.25f:(sprinting?5.4f:3.25f);
-      float forward=-moveY*speed/60f,side=moveX*speed/60f;
+      float forward=moveY*speed/60f,side=moveX*speed/60f;
       float nx=px+(float)Math.sin(yaw)*forward+(float)Math.cos(yaw)*side;
       float nz=pz-(float)Math.cos(yaw)*forward+(float)Math.sin(yaw)*side;
       nx=Math.max(1.2f,Math.min(N-1.2f,nx));nz=Math.max(1.2f,Math.min(N-1.2f,nz));
