@@ -23,6 +23,11 @@ public class MainActivity extends Activity {
         game = new GameView(this);
         root.addView(game);
 
+        // Fixed center crosshair overlay for aiming and block placement.
+        Crosshair crosshair = new Crosshair();
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(dp(34),dp(34),Gravity.CENTER);
+        root.addView(crosshair,cp);
+
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPadding(12,5,12,5);
@@ -43,8 +48,8 @@ public class MainActivity extends Activity {
 
         // Left thumb joystick
         Joystick stick = new Joystick();
-        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(dp(126),dp(126),Gravity.BOTTOM|Gravity.LEFT);
-        sp.setMargins(dp(18),0,0,dp(22));
+        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(dp(112),dp(112),Gravity.BOTTOM|Gravity.LEFT);
+        sp.setMargins(dp(14),0,0,dp(18));
         root.addView(stick,sp);
 
         // Right-side action cluster
@@ -52,7 +57,7 @@ public class MainActivity extends Activity {
         actions.setOrientation(LinearLayout.VERTICAL);
         actions.setGravity(Gravity.CENTER);
         FrameLayout.LayoutParams ap = new FrameLayout.LayoutParams(-2,-2,Gravity.RIGHT|Gravity.BOTTOM);
-        ap.setMargins(0,0,dp(14),dp(18));
+        ap.setMargins(0,0,dp(10),dp(14));
         root.addView(actions,ap);
         LinearLayout row1 = new LinearLayout(this); row1.setGravity(Gravity.CENTER);
         addButton(row1,"JUMP",v->game.renderer.jump());
@@ -73,7 +78,7 @@ public class MainActivity extends Activity {
         for(int i=0;i<8;i++){
             final int slot=i;
             Button bslot=btn(""+(i+1));
-            bslot.setMinWidth(dp(34)); bslot.setPadding(0,0,0,0);
+            bslot.setMinWidth(dp(28)); bslot.setMinHeight(dp(32)); bslot.setPadding(0,0,0,0);
             bslot.setOnClickListener(v->{game.renderer.selectedBlock=slot%3+1;});
             hotbar.addView(bslot);
         }
@@ -82,11 +87,23 @@ public class MainActivity extends Activity {
 
     int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
     TextView label(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextColor(Color.WHITE);t.setTextSize(size);return t;}
-    Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextSize(10);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setPadding(dp(7),0,dp(7),0);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xdd245b55));return b;}
-    void addButton(LinearLayout row,String text,View.OnClickListener click){Button b=btn(text);b.setOnClickListener(click);row.addView(b);}
+    Button btn(String s){Button b=new Button(this);b.setText(s);b.setTextSize(9);b.setTextColor(Color.WHITE);b.setAllCaps(false);b.setMinWidth(0);b.setMinHeight(dp(34));b.setPadding(dp(4),0,dp(4),0);b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xdd245b55));return b;}
+    void addButton(LinearLayout row,String text,View.OnClickListener click){Button b=btn(text);b.setOnClickListener(click);LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-2,dp(36));bp.setMargins(dp(2),dp(1),dp(2),dp(1));row.addView(b,bp);}
     void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     @Override protected void onPause(){super.onPause();if(game!=null)game.onPause();}
     @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();}
+
+    class Crosshair extends View {
+        Paint p=new Paint(3);
+        Crosshair(){super(MainActivity.this);setLayerType(View.LAYER_TYPE_SOFTWARE,null);}
+        @Override protected void onDraw(Canvas c){
+            super.onDraw(c);float x=getWidth()/2f,y=getHeight()/2f;
+            p.setColor(0xcc101820);p.setStrokeWidth(dp(3));p.setStrokeCap(Paint.Cap.ROUND);
+            c.drawLine(x-dp(7),y,x+dp(7),y,p);c.drawLine(x,y-dp(7),x,y+dp(7),p);
+            p.setColor(Color.WHITE);p.setStrokeWidth(dp(1.4f));
+            c.drawLine(x-dp(7),y,x+dp(7),y,p);c.drawLine(x,y-dp(7),x,y+dp(7),p);
+        }
+    }
 
     class Joystick extends View {
         Paint p=new Paint(3); float cx,cy,knobX,knobY; boolean active;
@@ -94,7 +111,7 @@ public class MainActivity extends Activity {
         @Override protected void onDraw(Canvas c){
             super.onDraw(c);cx=getWidth()/2f;cy=getHeight()/2f;
             p.setColor(0x665c7180);c.drawCircle(cx,cy,Math.min(cx,cy)-3,p);
-            p.setColor(0xaae8f4ef);c.drawCircle(active?knobX:cx,active?knobY:cy,dp(22),p);
+            p.setColor(0xaae8f4ef);c.drawCircle(active?knobX:cx,active?knobY:cy,dp(18),p);
             p.setColor(0x6684d6a2);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(2));c.drawCircle(cx,cy,Math.min(cx,cy)-3,p);p.setStyle(Paint.Style.FILL);
         }
         @Override public boolean onTouchEvent(MotionEvent e){
